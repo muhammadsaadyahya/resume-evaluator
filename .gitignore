@@ -1,0 +1,31 @@
+# Secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Evaluation outputs (evaluate_folder.py) and private resume batches
+results*.csv
+results*.json
+candidate-ranking.*
+/resumes/
+/private/
+
+# Editors / OS
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

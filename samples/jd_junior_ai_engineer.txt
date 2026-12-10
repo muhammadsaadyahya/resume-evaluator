@@ -1,0 +1,21 @@
+Junior AI Engineer (Fresher / 0-1 years)
+
+We're a small product team building LLM-powered tools for education. We're looking for a junior AI engineer who loves building things and learns fast.
+
+What you'll do
+- Build and test Python services that call LLM APIs and return structured outputs
+- Write data-processing scripts to clean and prepare datasets
+- Build simple REST APIs with FastAPI or Flask and connect them to web frontends
+- Evaluate model outputs and improve prompts with the senior engineers
+
+Requirements
+- Strong fundamentals in Python and data structures and algorithms
+- Hands-on experience with at least one of: machine learning (scikit-learn), deep learning (PyTorch or TensorFlow), or LLM APIs
+- Working knowledge of SQL and Git
+- B.Tech / BCA / MCA in Computer Science or a related field (final-year students welcome)
+
+Nice to have
+- Projects using LangChain, RAG or vector databases
+- Pandas, NumPy, data visualization
+- FastAPI or Flask, Docker
+- Internship experience or open-source contributions

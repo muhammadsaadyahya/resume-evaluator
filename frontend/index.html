@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Evaluator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">RE</div>
+      <div>
+        <h1>Resume Evaluator</h1>
+        <p class="sub">Score candidates against a job description</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status" id="status"><span class="dot"></span><span id="status-text">Connecting…</span></span>
+      <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ LEFT: inputs ============ -->
+    <aside class="panel-col">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">1</span>
+          <h2>Job description</h2>
+          <button class="link-btn" id="sample-btn">Load sample</button>
+        </div>
+        <textarea id="jd-text" rows="9" placeholder="Paste the full job description here…"></textarea>
+        <div class="row">
+          <span class="muted small" id="jd-count">0 characters</span>
+          <button class="btn secondary" id="parse-job-btn">Analyze job</button>
+        </div>
+
+        <div id="job-view" class="job-view hidden">
+          <div class="job-title">
+            <div>
+              <h3 id="job-role"></h3>
+              <span class="pill" id="job-seniority"></span>
+            </div>
+            <button class="link-btn" id="job-json-btn">View JSON</button>
+          </div>
+          <div class="job-meta">
+            <div><span class="muted small">Min. experience</span><strong id="job-exp"></strong></div>
+            <div><span class="muted small">Education</span><strong id="job-edu"></strong></div>
+          </div>
+          <label class="field-label">Required skills <span class="muted small">(click × to remove)</span></label>
+          <div class="chips editable" id="job-required"></div>
+          <input class="chip-input" data-target="required_skills" placeholder="+ add required skill, press Enter" />
+          <label class="field-label">Preferred skills</label>
+          <div class="chips editable" id="job-preferred"></div>
+          <input class="chip-input" data-target="preferred_skills" placeholder="+ add preferred skill, press Enter" />
+          <details class="resp">
+            <summary>Responsibilities (<span id="job-resp-count">0</span>)</summary>
+            <ul id="job-resp"></ul>
+          </details>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step">2</span>
+          <h2>Resumes</h2>
+          <button class="link-btn" id="clear-files">Clear</button>
+        </div>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt" hidden />
+          <div class="dz-icon">⇪</div>
+          <strong>Drop resumes here</strong>
+          <span class="muted small">files or whole folders · PDF, DOCX, TXT · up to 5 MB each</span>
+        </label>
+        <div class="row">
+          <input type="file" id="folder-input" webkitdirectory directory multiple hidden />
+          <button class="btn ghost" style="flex:1" onclick="document.getElementById('file-input').click()">Browse files</button>
+          <button class="btn ghost" style="flex:1" onclick="document.getElementById('folder-input').click()">Choose folder</button>
+        </div>
+        <ul class="file-list" id="file-list"></ul>
+        <button class="btn primary block" id="evaluate-btn" disabled>Evaluate candidates</button>
+        <div class="progress hidden" id="progress"><div class="bar" id="progress-bar"></div></div>
+      </section>
+    </aside>
+
+    <!-- ============ RIGHT: results ============ -->
+    <section class="results-col">
+      <div class="stats" id="stats">
+        <div class="stat"><span class="muted small">Candidates</span><strong id="st-count">0</strong></div>
+        <div class="stat"><span class="muted small">Average score</span><strong id="st-avg">–</strong></div>
+        <div class="stat"><span class="muted small">Strong matches</span><strong id="st-strong">0</strong></div>
+        <div class="stat"><span class="muted small">Top candidate</span><strong id="st-top" class="ellipsis">–</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search name or skill…" />
+        <select id="filter">
+          <option value="all">All tiers</option>
+          <option>Strong match</option>
+          <option>Good match</option>
+          <option>Partial match</option>
+          <option>Weak match</option>
+        </select>
+        <select id="sort">
+          <option value="score">Sort: final score</option>
+          <option value="skills">Sort: skills</option>
+          <option value="experience">Sort: experience</option>
+          <option value="name">Sort: name</option>
+        </select>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="export-csv" disabled>Export CSV</button>
+        <button class="btn ghost" id="export-json" disabled>Export JSON</button>
+      </div>
+
+      <div id="results" class="results">
+        <div class="empty" id="empty">
+          <div class="empty-art">
+            <span></span><span></span><span></span>
+          </div>
+          <h3>No candidates evaluated yet</h3>
+          <p class="muted">Paste a job description, add one or more resumes, then click <b>Evaluate candidates</b>. Ranked results appear here as each one finishes.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail drawer -->
+  <div class="scrim hidden" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div id="drawer-title"></div>
+      <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-tabs" role="tablist">
+      <button class="tab active" data-tab="analysis">Analysis</button>
+      <button class="tab" data-tab="resume">Parsed resume</button>
+      <button class="tab" data-tab="raw">Raw JSON</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- JSON modal -->
+  <dialog id="json-modal">
+    <div class="modal-head"><strong>Job JSON</strong><button class="icon-btn" onclick="this.closest('dialog').close()">✕</button></div>
+    <pre id="json-pre"></pre>
+  </dialog>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

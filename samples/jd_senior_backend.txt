@@ -1,0 +1,22 @@
+Senior Backend Engineer (Python), FinTech Platform
+
+We're hiring a Senior Backend Engineer to build and scale the APIs behind our payments platform, which processes 2M+ transactions a day.
+
+What you'll do
+- Design, build and own high-throughput REST and async APIs in Python (FastAPI)
+- Model data and tune queries in PostgreSQL; use Redis for caching and queues
+- Containerize services with Docker and deploy them on Kubernetes (AWS EKS)
+- Build CI/CD pipelines and improve observability (Prometheus, Grafana)
+- Mentor mid-level engineers and lead technical design reviews
+
+Requirements
+- 5+ years of professional backend development experience
+- Strong Python, FastAPI or Django, PostgreSQL, Docker, REST API design
+- Experience with AWS and Kubernetes in production
+- Solid understanding of testing (pytest) and CI/CD
+- Bachelor's degree in Computer Science or related field, or equivalent experience
+
+Nice to have
+- Kafka or another event-streaming system
+- Experience in payments or fintech compliance (PCI-DSS)
+- Terraform, GraphQL
