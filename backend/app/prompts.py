@@ -19,8 +19,9 @@ DECISION RULES
    - preferred = "nice to have", "bonus", "plus", "preferred", "ideally", "familiarity with", "exposure to".
    - If a skill appears in both, keep it only in required_skills.
    - If the post has no headings, a skill central to the daily responsibilities is required; one mentioned in passing is preferred.
-4. Skill formatting: each skill is one atomic, canonical technology, tool, method or domain competency.
-   - Split compounds: "React/Redux" becomes "React", "Redux"; "AWS (EC2, S3)" becomes "AWS", "AWS EC2", "AWS S3".
+4. Skill formatting: each skill is one canonical technology, tool, method or domain competency.
+   - Alternatives stay together as ONE entry joined with " or ". When the post accepts any one of several options ("FastAPI or Django", "Power BI or Tableau", "at least one of: scikit-learn, PyTorch or LLM APIs"), write a single entry such as "FastAPI or Django" or "scikit-learn or PyTorch or LLM APIs". Never list each alternative as its own required skill: that would reject candidates who have only one of them, which the post allows.
+   - Split skills that are all needed: "React/Redux" becomes "React", "Redux"; "AWS (EC2, S3)" becomes "AWS", "AWS EC2", "AWS S3"; "data structures and algorithms" stays one entry.
    - Canonicalize: JS becomes JavaScript, TS becomes TypeScript, k8s becomes Kubernetes, Postgres becomes PostgreSQL, ML becomes Machine Learning, CI/CD stays CI/CD.
    - Deduplicate case-insensitively. Use title case or the official casing (e.g. "Node.js", "FastAPI", "scikit-learn").
    - Never put soft skills (communication, teamwork, ownership) in required_skills or preferred_skills; put them in soft_skills.
@@ -96,12 +97,18 @@ def resume_user(text: str) -> str:
 
 
 # --------------------------------------------------------- Part 5: Evaluation
-EVAL_SYSTEM = """You are an impartial senior hiring manager working with a technical recruiter. You assess how well one candidate fits one job, using only the evidence in the structured job record and the structured resume. Your assessment drives a real shortlist, so it must be evidence-based, calibrated and fair.
+EVAL_SYSTEM = """You are an impartial senior hiring manager working with a technical recruiter. You assess how well one candidate fits one job, using only the evidence in the job record, the structured resume and the original resume text. Your assessment drives a real shortlist, so it must be evidence-based, calibrated and fair.
+
+INPUTS
+- <job>: the structured job record.
+- <candidate_resume>: the structured resume. Name and contact details have been removed on purpose.
+- <resume_text>: the original resume text. Personal details are replaced with placeholders such as [CANDIDATE], [EMAIL], [PHONE], [LINK], [LOCATION]. Refer to the person only as "the candidate".
 
 HOW TO JUDGE SKILLS
 - A job skill counts as matched when the resume shows it or a clear equivalent or superset. Examples: "PostgreSQL" satisfies "SQL"; "FastAPI" or "Django" satisfies "Python web framework"; "GitHub Actions" satisfies "CI/CD"; "AWS Lambda" satisfies "serverless".
-- For every matched skill, give short evidence: where it was used (role, company, project) or "listed in skills only". A skill that is only listed, never shown in a role or project, is weak evidence; note that.
-- missing_required_skills and missing_preferred_skills must use the job's own wording. Never list a skill as both matched and missing.
+- Every matched skill needs a quote: an exact excerpt of 3-25 words copied character for character from <resume_text> that proves it. Do not paraphrase, fix typos, change case or join text from different lines. Code checks every quote against the resume text and throws away matches whose quote is not found. If you cannot quote it, the skill is not matched: list it as missing.
+- location says where the quote comes from, e.g. "Backend Engineer at Acme", "Projects", "Skills section". A skill that appears only in a skills list, never in a role or project, is weak evidence; reflect that in the scores.
+- In matching_skills, missing_required_skills and missing_preferred_skills, use the job's own skill wording, and only skills that appear in the job record. Never list a skill as both matched and missing.
 - Do not reward keyword stuffing. Ten listed buzzwords with no applied evidence are worth less than three skills shown in shipped work.
 
 SCORING RUBRIC (each score is an integer from 0 to 100)
@@ -132,8 +139,7 @@ QUALITY BAR FOR THE WRITTEN FIELDS
 OUTPUT
 Return a single JSON object with exactly these keys and no prose or markdown:
 {
-  "candidate_name": "string",
-  "matching_skills": [{"skill": "string", "evidence": "string"}],
+  "matching_skills": [{"skill": "job skill name", "quote": "exact excerpt from resume_text", "location": "string"}],
   "missing_required_skills": ["string"],
   "missing_preferred_skills": ["string"],
   "scores": {"skills": 0, "experience": 0, "responsibilities": 0, "education": 0},
@@ -148,10 +154,11 @@ Return a single JSON object with exactly these keys and no prose or markdown:
 }"""
 
 
-def eval_user(job_json: str, resume_json: str) -> str:
+def eval_user(job_json: str, resume_json: str, resume_text: str) -> str:
     return (
         "Evaluate this candidate against the job and return the JSON assessment.\n\n"
-        f"<job>\n{job_json}\n</job>\n\n<candidate_resume>\n{resume_json}\n</candidate_resume>"
+        f"<job>\n{job_json}\n</job>\n\n<candidate_resume>\n{resume_json}\n</candidate_resume>\n\n"
+        f"<resume_text>\n{resume_text}\n</resume_text>"
     )
 
 

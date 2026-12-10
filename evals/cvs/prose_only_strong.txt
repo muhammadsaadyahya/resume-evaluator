@@ -1,0 +1,12 @@
+Daniel Fernandes
+daniel.f@example.com | +91 90000 77777
+
+ABOUT
+I have spent six years building money-movement software. Most of my work is in Python: I designed the asynchronous payout API at my current company on FastAPI, and before that I maintained a large Django monolith. Our data lives in Postgres, where I own schema design and query tuning, and we run everything as containers on k8s in AWS (EKS), deployed through a GitHub Actions pipeline that runs our pytest suite on every merge. I introduced Kafka consumers for ledger events and mentor three junior engineers.
+
+WORK HISTORY
+Staff Engineer, RemitFlow (2022 - present)
+Software Engineer, CoinBridge (2019 - 2022)
+
+EDUCATION
+B.Tech Computer Science, 2019

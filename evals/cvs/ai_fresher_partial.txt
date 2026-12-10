@@ -1,0 +1,15 @@
+Sneha Kulkarni
+sneha.k@example.com | +91 90000 22222
+
+EDUCATION
+BCA, 2025 (72%)
+
+PROJECTS
+- Student marks portal: a Python script that reads marks from Excel and writes summary reports.
+- Movie recommender (course project): followed an online tutorial to build a basic recommender with scikit-learn's cosine similarity.
+
+CERTIFICATIONS
+- Python for Everybody (Coursera)
+
+SKILLS
+Python, MySQL, Git, HTML, CSS, MS Excel

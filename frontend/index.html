@@ -31,7 +31,10 @@
         <div class="panel-head">
           <span class="step">1</span>
           <h2>Job description</h2>
-          <button class="link-btn" id="sample-btn">Load sample</button>
+          <div class="menu-wrap" id="sample-menu">
+            <button class="link-btn menu-trigger" id="sample-trigger" aria-haspopup="menu" aria-expanded="false">Load sample <span class="caret">▾</span></button>
+            <div class="menu hidden" id="sample-list" role="menu" aria-label="Sample jobs"></div>
+          </div>
         </div>
         <textarea id="jd-text" rows="9" placeholder="Paste the full job description here…"></textarea>
         <div class="row">

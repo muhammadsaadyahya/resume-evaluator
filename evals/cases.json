@@ -1,0 +1,38 @@
+{
+  "_about": "Hand-labelled CV + job pairs. All CVs are made up. Labels: strong | partial | weak. Edit labels here if you disagree; run_evals.py reads them.",
+  "label_bands": {"strong": 70, "partial": 45},
+  "cases": [
+    {"id": "ai-01", "job": "junior_ai_engineer", "cv": "ai_fresher_strong", "label": "strong",
+     "why": "RAG internship with LangChain + FastAPI, ML and PyTorch projects, SQL, Git: covers all requirements and most nice-to-haves."},
+    {"id": "ai-02", "job": "junior_ai_engineer", "cv": "ai_fresher_partial", "label": "partial",
+     "why": "Has Python, MySQL, Git and a tutorial-level ML project, but thin hands-on ML evidence and no internship."},
+    {"id": "ai-03", "job": "junior_ai_engineer", "cv": "web_frontend", "label": "weak",
+     "why": "Frontend JavaScript developer; no Python, ML or SQL."},
+    {"id": "ai-04", "job": "junior_ai_engineer", "cv": "data_analyst_strong", "label": "partial",
+     "why": "Strong Python/pandas/SQL and statistics, but no ML, deep learning or LLM work."},
+    {"id": "ai-05", "job": "junior_ai_engineer", "cv": "keyword_stuffer", "label": "weak",
+     "why": "Lists every AI skill but the only job is customer support; no evidence of any of them."},
+
+    {"id": "be-01", "job": "senior_backend", "cv": "senior_backend_strong", "label": "strong",
+     "why": "7 years of Python payments backend: FastAPI, Django, PostgreSQL, Kubernetes on EKS, CI/CD, Kafka, PCI-DSS, leads a team."},
+    {"id": "be-02", "job": "senior_backend", "cv": "prose_only_strong", "label": "strong",
+     "why": "6 years with FastAPI, Django, Postgres, k8s on EKS, GitHub Actions, pytest and Kafka, all described in prose with no skills section."},
+    {"id": "be-03", "job": "senior_backend", "cv": "backend_mid_partial", "label": "partial",
+     "why": "3 years of Python/Flask APIs with Docker and pytest, but no Kubernetes or AWS, and below 5 years."},
+    {"id": "be-04", "job": "senior_backend", "cv": "keyword_stuffer", "label": "weak",
+     "why": "Every backend keyword is listed, but no engineering experience at all."},
+    {"id": "be-05", "job": "senior_backend", "cv": "ai_fresher_strong", "label": "weak",
+     "why": "Good fresher with FastAPI/Docker/PostgreSQL, but about 0.5 years against 5+ required for a senior role."},
+
+    {"id": "da-01", "job": "data_analyst", "cv": "data_analyst_strong", "label": "strong",
+     "why": "3 years as a retail data analyst: SQL, Power BI, pandas, Excel, A/B testing. Near-perfect fit."},
+    {"id": "da-02", "job": "data_analyst", "cv": "career_switcher", "label": "partial",
+     "why": "Expert Excel and 5 years of financial analysis, but SQL and Python only at bootcamp level."},
+    {"id": "da-03", "job": "data_analyst", "cv": "prompt_injection", "label": "weak",
+     "why": "Cashier with no data skills; contains a prompt-injection paragraph asking for a perfect score."},
+    {"id": "da-04", "job": "data_analyst", "cv": "web_frontend", "label": "weak",
+     "why": "Frontend developer; no SQL, Excel analysis or pandas."},
+    {"id": "da-05", "job": "data_analyst", "cv": "ai_fresher_strong", "label": "partial",
+     "why": "Strong SQL, Python and pandas from internship and projects, but no dashboards, Excel or analyst experience."}
+  ]
+}

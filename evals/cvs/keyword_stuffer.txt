@@ -1,0 +1,16 @@
+Vikram Singh
+vikram.s@example.com | +91 90000 66666
+
+SUMMARY
+Passionate technology enthusiast eager to work with Python, FastAPI, PostgreSQL, Docker, Kubernetes, AWS, Kafka, Terraform, machine learning, PyTorch, LangChain and SQL.
+
+EXPERIENCE
+Customer Support Executive, QuickTel (Jan 2023 - Present)
+- Handle 60+ customer calls a day about billing and plan changes.
+- Update customer records in the CRM and escalate technical issues to the IT team.
+
+EDUCATION
+B.Com, 2022
+
+SKILLS
+Python, FastAPI, Django, PostgreSQL, SQL, Docker, Kubernetes, AWS, Kafka, Terraform, Redis, GraphQL, CI/CD, pytest, Machine Learning, PyTorch, TensorFlow, LangChain, Git, Excel, Power BI

@@ -67,7 +67,8 @@ class Resume(_Lenient):
 # --------------------------------------------------------- Part 5: Evaluation
 class SkillEvidence(BaseModel):
     skill: str
-    evidence: str = ""
+    quote: str = ""       # verbatim excerpt from the CV text; checked in code
+    location: str = ""    # where in the CV, e.g. "Backend Engineer at Acme" or "Projects"
 
 
 class DimensionScores(BaseModel):
@@ -81,7 +82,7 @@ Recommendation = Literal["strong_hire", "hire", "maybe", "no_hire"]
 
 
 class CandidateEvaluation(_Lenient):
-    candidate_name: str = "Unknown"
+    # No candidate_name: the evaluator never sees the name (see privacy.py).
     matching_skills: list[SkillEvidence] = []
     missing_required_skills: list[str] = []
     missing_preferred_skills: list[str] = []

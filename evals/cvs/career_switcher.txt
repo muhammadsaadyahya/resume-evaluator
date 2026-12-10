@@ -1,0 +1,20 @@
+Meera Joshi
+meera.joshi@example.com | +91 90000 99999
+
+SUMMARY
+Chartered accountant moving into data analytics after 5 years of financial reporting.
+
+EXPERIENCE
+Senior Accountant, Ravi & Co. (Apr 2020 - Present)
+- Prepare monthly management reports in Excel using pivot tables, XLOOKUP and Power Query for 30 clients.
+- Reconcile ledgers and analyse variances across 100k+ transaction rows.
+
+TRAINING AND PROJECTS
+- Data analytics bootcamp (2024): SQL fundamentals, Python and pandas basics, Tableau.
+- Capstone: cleaned a public sales dataset in pandas and built a Tableau dashboard of regional revenue.
+
+EDUCATION
+B.Com, 2018; Chartered Accountant (ICAI), 2020
+
+SKILLS
+Excel, Power Query, SQL (basic), Python (basic), pandas, Tableau

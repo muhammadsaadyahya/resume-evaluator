@@ -14,11 +14,14 @@ from pydantic import ValidationError
 from . import llm
 from .config import settings
 from .parsers import UnsupportedFileError, read_resume
+from .pipeline import evaluate_cv_text
 from .schemas import JobDescription, JobTextIn
-from .scoring import final_score
 
-app = FastAPI(title="LLM Resume Evaluator", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="LLM Resume Evaluator", version="1.1.0")
+# The frontend is served from this same origin and needs no CORS. Allow only the
+# origins listed in CORS_ORIGINS (local dev by default); set real origins if deployed.
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type"])
 
 _sem = asyncio.Semaphore(settings.max_concurrency)
 
@@ -54,7 +57,24 @@ def _parse_job_json(job_json: str) -> JobDescription:
 @app.get("/api/health")
 async def health():
     return {"status": "ok", "model": settings.model, "api_key_configured": bool(settings.groq_api_key),
-            "max_concurrency": settings.max_concurrency, "request_delay_seconds": settings.request_delay_seconds}
+            "max_concurrency": settings.max_concurrency, "request_delay_seconds": settings.request_delay_seconds,
+            "max_batch_files": settings.max_batch_files}
+
+
+# Order in the "Load sample" menu: the job that fits the sample (fresher) resumes comes first.
+_SAMPLE_ORDER = ["jd_junior_ai_engineer", "jd_junior_fullstack", "jd_data_analyst", "jd_senior_backend"]
+
+
+@app.get("/api/samples")
+async def samples():
+    """Sample job descriptions from samples/jd_*.txt (title = first line)."""
+    files = sorted(settings.samples_dir.glob("jd_*.txt"),
+                   key=lambda p: (_SAMPLE_ORDER.index(p.stem) if p.stem in _SAMPLE_ORDER else 99, p.stem))
+    out = []
+    for f in files:
+        text = f.read_text(encoding="utf-8").strip()
+        out.append({"id": f.stem, "title": text.splitlines()[0].strip(), "text": text})
+    return out
 
 
 @app.post("/api/job/parse", response_model=JobDescription)
@@ -76,9 +96,7 @@ async def evaluate(job_json: str = Form(...), file: UploadFile = File(...)):
     text = await _read_upload(file)
     started = time.perf_counter()
     async with _sem:
-        resume = await llm.parse_resume(text)
-        evaluation = await llm.evaluate(job, resume)
-    match = final_score(job, resume, evaluation)
+        resume, match = await evaluate_cv_text(job, text)
     return {
         "file": file.filename,
         "resume": resume,
@@ -90,15 +108,17 @@ async def evaluate(job_json: str = Form(...), file: UploadFile = File(...)):
 @app.post("/api/evaluate/batch")
 async def evaluate_batch(job_text: str = Form(...), files: list[UploadFile] = File(...)):
     """One-shot endpoint for scripts: raw job text plus several resumes, results ranked."""
+    # Check the limit before any Groq call, so a huge upload can't use up the quota.
+    if len(files) > settings.max_batch_files:
+        raise HTTPException(413, f"Too many files: {len(files)}. The limit is {settings.max_batch_files} per batch.")
     job = await llm.parse_job(job_text)
 
     async def one(f: UploadFile):
         try:
             text = await _read_upload(f)
             async with _sem:
-                resume = await llm.parse_resume(text)
-                evaluation = await llm.evaluate(job, resume)
-            return {"file": f.filename, "resume": resume, "match": final_score(job, resume, evaluation)}
+                resume, match = await evaluate_cv_text(job, text)
+            return {"file": f.filename, "resume": resume, "match": match}
         except (HTTPException, llm.LLMError) as e:
             return {"file": f.filename, "error": getattr(e, "detail", None) or str(e)}
 

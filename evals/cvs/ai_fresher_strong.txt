@@ -1,0 +1,19 @@
+Rohan Mehta
+rohan.mehta@example.com | +91 90000 11111 | github.com/rohan-example
+
+EDUCATION
+B.Tech, Computer Science and Engineering, 2025 (CGPA 8.6)
+
+EXPERIENCE
+Machine Learning Intern, Brightpath Analytics (Jan 2025 - Jun 2025)
+- Built a document Q&A assistant using LangChain, OpenAI embeddings and a FAISS vector store (RAG) over 3,000 internal PDFs.
+- Exposed the assistant through a FastAPI service with typed request/response models; containerised it with Docker.
+- Wrote SQL queries in PostgreSQL to log questions and measure answer quality; improved retrieval precision by 18%.
+
+PROJECTS
+- Churn Predictor: trained gradient-boosted and logistic regression models with scikit-learn on 50k customer rows; pandas for feature engineering.
+- Image classifier: fine-tuned a ResNet in PyTorch on a 10-class dataset (92% accuracy).
+- LeetCode: 350+ problems solved (arrays, graphs, dynamic programming).
+
+SKILLS
+Python, SQL, PostgreSQL, Git, scikit-learn, PyTorch, LangChain, FastAPI, Docker, pandas, NumPy

@@ -4,6 +4,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let CONCURRENCY = 1;  // replaced by the server's MAX_CONCURRENCY on load
+let MAX_FILES = 20;   // replaced by the server's MAX_BATCH_FILES on load
 const EMPTY_HTML = document.getElementById("empty").outerHTML;
 const state = {
   job: null,          // parsed JobDescription
@@ -14,30 +15,6 @@ const state = {
   activeId: null,
 };
 
-const SAMPLE_JD = `Senior Backend Engineer (Python), FinTech Platform
-
-We're hiring a Senior Backend Engineer to build and scale the APIs behind our payments platform, which processes 2M+ transactions a day.
-
-What you'll do
-- Design, build and own high-throughput REST and async APIs in Python (FastAPI)
-- Model data and tune queries in PostgreSQL; use Redis for caching and queues
-- Containerize services with Docker and deploy them on Kubernetes (AWS EKS)
-- Build CI/CD pipelines and improve observability (Prometheus, Grafana)
-- Mentor mid-level engineers and lead technical design reviews
-- Work with product and data teams to ship features end to end
-
-Requirements
-- 5+ years of professional backend development experience
-- Strong Python, FastAPI or Django, PostgreSQL, Docker, REST API design
-- Experience with AWS and Kubernetes in production
-- Solid understanding of testing (pytest) and CI/CD
-- Bachelor's degree in Computer Science or related field, or equivalent experience
-
-Nice to have
-- Kafka or another event-streaming system
-- Experience in payments or fintech compliance (PCI-DSS)
-- Terraform, GraphQL
-- Strong written communication`;
 
 /* ------------------------------------------------------------ utilities */
 function toast(msg, type = "info", ms = 4200) {
@@ -72,6 +49,7 @@ async function checkHealth() {
   try {
     const h = await api("/api/health");
     CONCURRENCY = h.max_concurrency || 1;
+    MAX_FILES = h.max_batch_files || 20;
     el.title = `${h.max_concurrency} at a time · ${h.request_delay_seconds}s pause between LLM calls`;
     el.className = `status ${h.api_key_configured ? "ok" : "err"}`;
     $("#status-text").textContent = h.api_key_configured ? h.model : "GROQ_API_KEY missing";
@@ -163,13 +141,15 @@ function initJobEditing() {
 let fileSeq = 0;
 function addFiles(list) {
   const allowed = /\.(pdf|docx|txt)$/i;
-  let skipped = 0;
+  let skipped = 0, overLimit = 0;
   for (const f of list) {
     if (!allowed.test(f.name)) { skipped++; continue; }
     if (state.files.some((x) => x.file.name === f.name && x.file.size === f.size)) continue;
+    if (state.files.length >= MAX_FILES) { overLimit++; continue; }
     state.files.push({ id: ++fileSeq, file: f, status: "queued" });
   }
   if (skipped) toast(`${skipped} file(s) skipped: only PDF, DOCX and TXT are supported.`, "error");
+  if (overLimit) toast(`${overLimit} file(s) not added: the limit is ${MAX_FILES} resumes per run, to protect your Groq quota.`, "error", 7000);
   renderFiles();
 }
 
@@ -426,9 +406,13 @@ function renderDrawerTab(tab) {
         <div class="block"><h4 style="color:var(--good)">Strengths</h4>${list(d.strengths)}</div>
         <div class="block"><h4 style="color:var(--bad)">Concerns</h4>${list(d.concerns)}</div>
       </div>
-      <div class="block"><h4>Matching skills and evidence</h4>
-        <div class="evidence">${(d.matching || []).map((m) => `<div><span class="chip good">${esc(m.skill)}</span><span>${esc(m.evidence)}</span></div>`).join("") || `<span class="muted small">None</span>`}</div>
+      <div class="block"><h4>Matching skills, with quotes found in the CV ${d.evidence_verified_rate != null ? `<span class="chip ${d.evidence_verified_rate === 100 ? "good" : "warn"}">${d.evidence_verified_rate}% verified</span>` : ""}</h4>
+        <div class="evidence">${(d.matching || []).map((m) => `<div><span class="chip good">✓ ${esc(m.skill)}</span><span>“${esc(m.quote)}”${m.location ? ` · <i>${esc(m.location)}</i>` : ""}</span></div>`).join("") || `<span class="muted small">None</span>`}</div>
       </div>
+      ${(d.unverified_matches || []).length ? `
+      <div class="block"><h4 style="color:var(--warn)">Removed claims (quote not found in the CV)</h4>
+        <div class="evidence">${d.unverified_matches.map((m) => `<div><span class="chip warn">${esc(m.skill)}</span><span>“${esc(m.quote)}”</span></div>`).join("")}</div>
+      </div>` : ""}
       <div class="grid-2">
         <div class="block"><h4>Missing required</h4><div class="chips">${chips(d.missing_required, "bad")}</div></div>
         <div class="block"><h4>Missing preferred</h4><div class="chips">${chips(d.missing_preferred, "warn")}</div></div>
@@ -491,6 +475,51 @@ function exportJSON() {
   download("candidate-ranking.json", JSON.stringify(data, null, 2), "application/json");
 }
 
+/* ------------------------------------------------------------ samples */
+// Sample job descriptions come from the samples/ folder, so they match the sample resumes.
+// "Junior AI Engineer (Fresher / 0-1 years)" -> title "Junior AI Engineer", detail "Fresher / 0-1 years"
+function splitTitle(t) {
+  const m = t.match(/^(.*?)\s*\((.*?)\)\s*(?:,\s*(.*))?$/);
+  if (!m) return { title: t, detail: "" };
+  return { title: m[1], detail: [m[2], m[3]].filter(Boolean).join(" · ") };
+}
+
+async function initSamples() {
+  const wrap = $("#sample-menu"), trigger = $("#sample-trigger"), list = $("#sample-list");
+  let samples = [];
+  try { samples = await api("/api/samples"); } catch { /* hidden below */ }
+  if (!samples.length) { wrap.classList.add("hidden"); return; }
+
+  list.innerHTML = `<div class="menu-label">Sample jobs</div>` + samples.map((s, i) => {
+    const { title, detail } = splitTitle(s.title);
+    return `<button class="menu-item" role="menuitem" data-i="${i}">${esc(title)}${detail ? `<small>${esc(detail)}</small>` : ""}</button>`;
+  }).join("");
+
+  const setOpen = (open) => {
+    list.classList.toggle("hidden", !open);
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) list.querySelector(".menu-item")?.focus();
+  };
+  trigger.onclick = (e) => { e.stopPropagation(); setOpen(list.classList.contains("hidden")); };
+  list.onclick = (e) => {
+    const item = e.target.closest(".menu-item");
+    if (!item) return;
+    const sample = samples[+item.dataset.i];
+    $("#jd-text").value = sample.text;
+    updateJdCount();
+    setOpen(false);
+    trigger.focus();
+    toast(`Loaded sample: ${splitTitle(sample.title).title}`, "success", 2500);
+  };
+  list.onkeydown = (e) => {   // arrow keys move through the menu, Escape closes it
+    const items = $$(".menu-item", list), i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    if (e.key === "Escape") { setOpen(false); trigger.focus(); }
+  };
+  document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+}
+
 /* ------------------------------------------------------------ boot */
 function init() {
   initTheme();
@@ -498,7 +527,7 @@ function init() {
   initJobEditing();
   initDropzone();
   $("#jd-text").addEventListener("input", updateJdCount);
-  $("#sample-btn").onclick = () => { $("#jd-text").value = SAMPLE_JD; updateJdCount(); };
+  initSamples();
   $("#parse-job-btn").onclick = parseJob;
   $("#evaluate-btn").onclick = evaluateAll;
   ["input", "change"].forEach((ev) => ["#search", "#filter", "#sort"].forEach((s) => $(s).addEventListener(ev, renderResults)));

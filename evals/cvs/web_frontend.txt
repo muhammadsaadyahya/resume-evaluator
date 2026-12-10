@@ -1,0 +1,16 @@
+Arjun Nair
+arjun.nair@example.com | +91 90000 33333
+
+SUMMARY
+Frontend developer with 2 years of experience building responsive web apps.
+
+EXPERIENCE
+Frontend Developer, PixelCraft Studio (Jul 2023 - Present)
+- Built React and TypeScript dashboards used by 15 client teams; reduced bundle size by 30% with code splitting.
+- Implemented design systems in Tailwind CSS and Storybook; wrote unit tests with Jest.
+
+EDUCATION
+B.Sc. Information Technology, 2023
+
+SKILLS
+JavaScript, TypeScript, React, Next.js, HTML, CSS, Tailwind, Figma, Git

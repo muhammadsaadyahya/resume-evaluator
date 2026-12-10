@@ -1,0 +1,15 @@
+Ananya Iyer
+ananya.iyer@example.com | +91 90000 88888
+
+EXPERIENCE
+Data Analyst, UrbanMart Retail (Jul 2022 - Present)
+- Write SQL in Snowflake to combine sales, inventory and loyalty data for 55 stores.
+- Built 12 Power BI dashboards used weekly by regional managers; automated refreshes.
+- Clean and analyse data with Python (pandas) and Excel pivot tables; ran A/B tests on promotions that lifted basket size 6%.
+- Present monthly insights to the category and operations teams.
+
+EDUCATION
+B.Sc. Statistics, 2022
+
+SKILLS
+SQL, Snowflake, Excel, Python, pandas, Power BI, Tableau, A/B testing, statistics

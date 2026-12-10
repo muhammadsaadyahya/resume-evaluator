@@ -12,6 +12,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import prompts
 from .config import settings
+from .privacy import resume_for_evaluation
 from .schemas import CandidateEvaluation, JobDescription, Resume
 
 T = TypeVar("T", bound=BaseModel)
@@ -109,10 +110,11 @@ async def parse_resume(text: str) -> Resume:
     return await structured(system, prompts.resume_user(text), Resume, max_tokens=12000)
 
 
-async def evaluate(job: JobDescription, resume: Resume) -> CandidateEvaluation:
+async def evaluate(job: JobDescription, resume: Resume, redacted_text: str) -> CandidateEvaluation:
+    """Judge fit. Receives no name or contact details: see privacy.py."""
     return await structured(
         prompts.EVAL_SYSTEM,
-        prompts.eval_user(job.model_dump_json(indent=1), resume.model_dump_json(indent=1)),
+        prompts.eval_user(job.model_dump_json(indent=1), resume_for_evaluation(resume), redacted_text),
         CandidateEvaluation,
         temperature=0.2,
         max_tokens=12000,

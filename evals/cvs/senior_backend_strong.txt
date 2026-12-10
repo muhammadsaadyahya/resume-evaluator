@@ -1,0 +1,23 @@
+Kavita Rao
+kavita.rao@example.com | +91 90000 44444
+
+SUMMARY
+Backend engineer with 7 years building payment and billing systems in Python.
+
+EXPERIENCE
+Senior Backend Engineer, PayLedger (Mar 2021 - Present)
+- Lead a team of 5 engineers building the settlement API in FastAPI, handling 3M+ transactions a day.
+- Designed PostgreSQL schemas and partitioning for ledger tables; cut p95 query time from 900 ms to 120 ms.
+- Run services on Kubernetes (AWS EKS) with Helm; built CI/CD in GitHub Actions with pytest and contract tests.
+- Introduced Kafka for event-driven reconciliation and Redis for idempotency keys.
+
+Backend Engineer, ShopNest (Jun 2018 - Feb 2021)
+- Built REST APIs in Django and Django REST Framework for checkout and refunds.
+- Containerised services with Docker and moved them from EC2 to ECS; added Prometheus and Grafana monitoring.
+- Worked with the compliance team on PCI-DSS controls for card data.
+
+EDUCATION
+B.E. Computer Engineering, 2018
+
+SKILLS
+Python, FastAPI, Django, PostgreSQL, Redis, Docker, Kubernetes, AWS, Kafka, Terraform, pytest, CI/CD

@@ -20,19 +20,25 @@ sys.path.insert(0, str(Path(__file__).parent / "backend"))
 from app import llm  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.parsers import UnsupportedFileError, read_resume  # noqa: E402
-from app.scoring import final_score  # noqa: E402
+from app.pipeline import evaluate_cv_text  # noqa: E402
 
 EXTS = {".pdf", ".docx", ".txt"}
 
 
 async def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path)
     ap.add_argument("job", type=Path, help="Text file containing the job description")
     ap.add_argument("-o", "--out", type=Path, default=Path("results.csv"))
+    ap.add_argument("--max", type=int, default=settings.max_batch_files,
+                    help="Maximum number of resumes to evaluate (protects your Groq quota)")
     args = ap.parse_args()
 
     files = sorted(p for p in args.folder.rglob("*") if p.suffix.lower() in EXTS)
+    if len(files) > args.max:
+        print(f"Found {len(files)} resumes; evaluating the first {args.max} (raise with --max).")
+        files = files[: args.max]
     if not files:
         sys.exit(f"No PDF/DOCX/TXT files found in {args.folder}")
     print(f"Model: {settings.model} | {len(files)} resume(s) found\nAnalyzing job description…")
@@ -45,9 +51,7 @@ async def main() -> None:
         try:
             text = read_resume(path.name, path.read_bytes())
             async with sem:
-                resume = await llm.parse_resume(text)
-                evaluation = await llm.evaluate(job, resume)
-            match = final_score(job, resume, evaluation)
+                resume, match = await evaluate_cv_text(job, text)
             print(f"  ✓ {path.name}: {match.score}")
             return {"file": path.name, "resume": resume, "match": match}
         except (UnsupportedFileError, llm.LLMError) as e:

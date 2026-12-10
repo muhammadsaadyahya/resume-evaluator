@@ -1,0 +1,15 @@
+Imran Sheikh
+imran.sheikh@example.com | +91 90000 55555
+
+EXPERIENCE
+Python Developer, LocalCart (Aug 2022 - Present)
+- Build and maintain REST APIs in Flask for an online grocery app with 20k daily users.
+- Write MySQL queries and migrations; added Redis caching for the product catalogue.
+- Package services with Docker; deployments are handled by the DevOps team.
+- Write unit tests with pytest.
+
+EDUCATION
+B.Tech Information Technology, 2022
+
+SKILLS
+Python, Flask, MySQL, Redis, Docker, pytest, Git, REST APIs

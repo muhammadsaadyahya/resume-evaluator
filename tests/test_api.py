@@ -82,3 +82,25 @@ def test_throttle_spaces_calls(fake_llm, monkeypatch):
 
     fake_llm.calls.clear()
     assert asyncio.run(run()) >= 0.55  # 3 calls => at least 2 gaps of 0.3s
+
+
+def test_batch_rejects_too_many_files_before_calling_groq(client, fake_llm, monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(type(settings), "max_batch_files", 2)
+    files = [("files", (f"cv{i}.txt", b"resume text " * 20)) for i in range(3)]
+    r = client.post("/api/evaluate/batch", data={"job_text": "Junior AI engineer, Python, SQL, Git."}, files=files)
+    assert r.status_code == 413
+    assert fake_llm.calls == []  # no quota used
+
+
+def test_cors_is_not_wildcard(client):
+    r = client.options("/api/health", headers={"Origin": "https://evil.example",
+                                                "Access-Control-Request-Method": "GET"})
+    assert r.headers.get("access-control-allow-origin") != "*"
+
+
+def test_samples_put_the_fresher_job_first(client):
+    samples = client.get("/api/samples").json()
+    assert samples[0]["id"] == "jd_junior_ai_engineer"
+    assert {s["id"] for s in samples} >= {"jd_junior_ai_engineer", "jd_junior_fullstack", "jd_data_analyst", "jd_senior_backend"}
+    assert all(s["title"] and len(s["text"]) > 100 for s in samples)

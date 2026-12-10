@@ -1,0 +1,22 @@
+Junior Full-Stack Developer (MERN, Fresher / 0-1 years)
+
+We're a startup building a booking platform for local services. We're hiring a junior full-stack developer to build features end to end.
+
+What you'll do
+- Build responsive user interfaces in React
+- Write REST APIs in Node.js and Express
+- Design and query data in MongoDB
+- Fix bugs, write tests and review code with the team
+
+Requirements
+- JavaScript, React, Node.js, Express and MongoDB (internship, college or personal projects count)
+- HTML and CSS
+- Git and GitHub
+- Good grasp of data structures and algorithms
+- B.Tech / BCA / MCA in Computer Science or a related field (final-year students welcome)
+
+Nice to have
+- TypeScript or Next.js
+- SQL
+- Deployed projects (Vercel, Render or similar)
+- Competitive programming (LeetCode, CodeChef)

@@ -264,3 +264,21 @@ dialog pre { border: 0; border-radius: 0; max-height: 65vh; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- sample job menu ---------- */
+.menu-wrap { position: relative; }
+.menu-trigger { display: inline-flex; align-items: center; gap: 4px; padding: 4px 2px; }
+.menu-trigger .caret { font-size: 10px; transition: transform .15s; }
+.menu-trigger[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 260px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 6px; animation: rise .14s ease;
+}
+.menu-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 6px 10px 4px; }
+.menu-item {
+  display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px;
+  padding: 8px 10px; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.menu-item small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+.menu-item:hover, .menu-item:focus-visible { background: var(--accent-soft); outline: none; }
