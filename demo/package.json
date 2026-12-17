@@ -1,0 +1,14 @@
+{
+  "name": "resume-evaluator-demo-video",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible narrated demo video (Playwright + edge-tts + ffmpeg)",
+  "scripts": {
+    "demo": "node run.mjs",
+    "demo:draft": "node run.mjs --draft",
+    "demo:reassemble": "node run.mjs --skip-tts --skip-record"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}

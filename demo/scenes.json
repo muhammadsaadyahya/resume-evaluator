@@ -1,0 +1,90 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+0%",
+  "brand": {
+    "name": "Resume Evaluator",
+    "colors": [
+      "#7c8cff",
+      "#a78bfa",
+      "#34d399"
+    ],
+    "mark": "<span style=\"font-size:60px;font-weight:800;color:#fff\">RE</span>"
+  },
+  "intro": {
+    "tagline": "Ranks resumes against a job description, with proof for every match"
+  },
+  "outro": {
+    "eyebrow": "Full code on GitHub",
+    "pillsLabel": "Built with"
+  },
+  "githubUrl": "github.com/muhammadsaadyahya/resume-evaluator",
+  "techStack": [
+    "FastAPI",
+    "Groq",
+    "Pydantic",
+    "Vanilla JavaScript"
+  ],
+  "gif": {
+    "scene": "evidence",
+    "offset": 1,
+    "duration": 10
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "title": "Title",
+      "narration": "Resume Evaluator ranks resumes against a job description, and shows the proof behind every match.",
+      "subtitle": "Resume Evaluator ranks resumes against a job description, and shows the proof behind every match.",
+      "maxLine": 52
+    },
+    {
+      "id": "job",
+      "title": "Analyze the job",
+      "narration": "Start with a job description. This is a sample for a junior AI engineer. Click Analyze job, and the AI pulls out the required skills.",
+      "subtitle": "Start with a job description. This is a sample for a junior AI engineer. Click Analyze job, and the AI pulls out the required skills.",
+      "frameAt": "required"
+    },
+    {
+      "id": "evaluate",
+      "title": "Add resumes",
+      "narration": "Now add three resumes, all made up for this demo, and click Evaluate candidates. Each one is read and scored.",
+      "subtitle": "Now add three resumes, all made up for this demo, and click Evaluate candidates. Each one is read and scored.",
+      "frameAt": "click"
+    },
+    {
+      "id": "ranking",
+      "title": "Ranking",
+      "narration": "Here is the ranking, best match first. Rohan is on top, with the highest score.",
+      "subtitle": "Here is the ranking, best match first. Rohan is on top, with the highest score.",
+      "frameAt": "highest"
+    },
+    {
+      "id": "evidence",
+      "title": "Proof",
+      "narration": "Let's open Rohan's result. For every matched skill, like SQL, the AI must give an exact quote from the resume. The code then looks for that quote in the resume text. If it isn't there, the match is removed.",
+      "subtitle": "Let's open Rohan's result. For every matched skill, like SQL, the AI must give an exact quote from the resume. The code then looks for that quote in the resume text. If it isn't there, the match is removed.",
+      "frameAt": "quote"
+    },
+    {
+      "id": "missing",
+      "title": "Missing skills",
+      "narration": "For weaker candidates, the missing skills are just as clear. Arjun builds websites, so Python and SQL are both missing.",
+      "subtitle": "For weaker candidates, the missing skills are just as clear. Arjun builds websites, so Python and SQL are both missing.",
+      "frameAt": "python"
+    },
+    {
+      "id": "result",
+      "title": "Test result",
+      "narration": "In the project's own fifteen-case test, it put the better candidate first ninety-six percent of the time. Simple keyword matching got seventy-five.",
+      "subtitle": "In the project's own 15-case test, it put the better candidate first 96% of the time. Simple keyword matching got 75%.",
+      "frameAt": "ninety",
+      "maxLine": 52
+    },
+    {
+      "id": "outro",
+      "title": "GitHub",
+      "narration": "The full code is on GitHub. Give it a try.",
+      "subtitle": "The full code is on GitHub. Give it a try."
+    }
+  ]
+}
