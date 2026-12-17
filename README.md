@@ -2,9 +2,11 @@
 
 Ranks candidates against a job description. A FastAPI backend calls Groq to turn the job post and each resume into structured JSON, then scores each candidate with a hybrid method: an LLM rubric plus checks done in code.
 
-[![Demo: a matched skill and its exact quote from the resume](docs/demo.gif)](docs/demo.mp4)
+## 🎥 Project Demo
 
-**[Watch the demo video](docs/demo.mp4)** (1 minute, with sound). It uses made-up resumes and the app's real results, with the waiting time cut. The scripts that make it are in [`demo/`](demo/).
+A 1-minute narrated walkthrough: load a job, add three made-up resumes, see them ranked, and check the exact resume quote behind a matched skill.
+
+https://github.com/user-attachments/assets/9a6517d3-4566-40d3-a327-74472b5baf43
 
 ## Run
 
