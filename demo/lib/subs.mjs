@@ -56,6 +56,8 @@ export function buildSubs(config, timings, trimStart) {
       cursor += len;
     }
   }
+  // Frame 1 is the video's preview image: keep it free of subtitles.
+  if (entries.length) entries[0].from = Math.max(entries[0].from, 0.2);
   const srt = entries
     .map((e, i) => `${i + 1}\n${stamp(e.from)} --> ${stamp(e.to - 0.05)}\n${e.lines.join("\n")}\n`)
     .join("\n");

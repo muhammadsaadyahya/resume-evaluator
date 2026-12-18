@@ -6,7 +6,7 @@ Ranks candidates against a job description. A FastAPI backend calls Groq to turn
 
 A 1-minute narrated walkthrough: load a job, add three made-up resumes, see them ranked, and check the exact resume quote behind a matched skill.
 
-https://github.com/user-attachments/assets/9a6517d3-4566-40d3-a327-74472b5baf43
+https://github.com/user-attachments/assets/97f4aa46-2930-4887-a2dd-2765b1976a69
 
 ## Run
 

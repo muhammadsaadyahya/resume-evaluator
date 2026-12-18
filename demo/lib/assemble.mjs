@@ -73,7 +73,7 @@ export function assemble(timeline, { draft = false } = {}) {
       const head = heads.get(i) ?? 0;
       const len = lengthOf(s).toFixed(3);
       let chain = `[s${i}]trim=start=${(s.from + head).toFixed(3)}:end=${s.to.toFixed(3)},setpts=(PTS-STARTPTS)/${s.speed.toFixed(4)}`;
-      if (head) chain += `,fps=25,tpad=start_mode=clone:start_duration=${(head / s.speed).toFixed(3)},fade=t=in:st=0:d=0.5:color=${CARD_BG}`;
+      if (head) chain += `,fps=25,tpad=start_mode=clone:start_duration=${(head / s.speed).toFixed(3)}${i ? `,fade=t=in:st=0:d=0.5:color=${CARD_BG}` : ""}`;
       if (heads.has(i + 1)) chain += `,fade=t=out:st=${(lengthOf(s) - 0.45).toFixed(3)}:d=0.4:color=${CARD_BG}`;
       return `${chain},trim=duration=${len}[v${i}]`;
     }),
