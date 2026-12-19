@@ -1,6 +1,10 @@
 # LLM Resume Evaluator
 
-Ranks candidates against a job description. A FastAPI backend calls Groq to turn the job post and each resume into structured JSON, then scores each candidate with a hybrid method: an LLM rubric plus checks done in code.
+Ranks candidates against a job description and shows the exact resume quote behind every matched skill. An LLM reads the job and the resumes; Python code checks its claims and builds the final score.
+
+Built with FastAPI, Groq (`gpt-oss-120b`), Pydantic and plain JavaScript.
+
+**Result:** on 15 hand-labelled cases, it puts the better candidate first 96% of the time, against 75% for plain keyword matching ([details](#results)).
 
 ## 🎥 Project Demo
 
@@ -8,22 +12,41 @@ A 1-minute narrated walkthrough: load a job, add three made-up resumes, see them
 
 https://github.com/user-attachments/assets/97f4aa46-2930-4887-a2dd-2765b1976a69
 
-## Run
+## Screenshots
 
-```bat
-run.bat
-```
+All candidates shown are made up.
 
-The first run creates `.venv` and `.env`. Put your key in `.env` (`GROQ_API_KEY=...`, free at https://console.groq.com/keys) and run it again. The app opens at http://127.0.0.1:8000. API docs are at `/docs`.
+| 1. The job post becomes a list of skills | 2. Candidates are ranked |
+|---|---|
+| ![Job description with required and preferred skills](docs/screenshots/job-analysis.png) | ![Three candidates ranked with scores and missing skills](docs/screenshots/ranking.png) |
+| **3. How the score was built** | **4. The quote behind each skill** |
+| ![Score split into LLM rubric and rule checks](docs/screenshots/score-breakdown.png) | ![Matched skills with quotes found in the CV](docs/screenshots/evidence.png) |
 
-To run it by hand:
+## Features
 
-```bash
-python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --reload
-```
+- Reads PDF, DOCX and TXT resumes, one by one or a whole folder.
+- Shows matched and missing skills, strengths, concerns and a score breakdown for each candidate.
+- Lets you edit the required skills before scoring.
+- Exports the ranking as CSV or JSON.
 
 ## Pipeline
+
+```mermaid
+flowchart TB
+    JOB["Job description"] --> PJ["LLM: job to JSON"]
+    CV["Resume<br/>PDF, DOCX, TXT"] --> TXT["Extract text"]
+    TXT --> PR["LLM: resume to JSON"]
+    PR --> PRIV["Code: remove name, email,<br/>phone, location, links"]
+    PRIV --> EV["LLM: score + a quote<br/>for each matched skill"]
+    PJ --> EV
+    EV --> CHECK["Code: is each quote<br/>really in the CV?"]
+    TXT --> KW["Code: keyword and<br/>experience checks"]
+    PR --> KW
+    PJ --> KW
+    CHECK --> FINAL["Final score<br/>70% LLM + 30% rules"]
+    KW --> FINAL
+    FINAL --> OUT["Ranked list, CSV, JSON"]
+```
 
 | Part | Where | What |
 |---|---|---|
@@ -34,15 +57,20 @@ python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
 | 5. Remove personal details | `privacy.py` | name, email, phone, location and links removed before the evaluation call |
 | 6. Score | `llm.evaluate`, `scoring.final_score` | returns `MatchResult(score, details)` |
 
-All of this runs through one function, `pipeline.evaluate_cv_text`, shared by the API, the folder script and the evals.
-
 ### How the score is built
 
 **Final score** = 70% LLM rubric (skills 40, experience 25, responsibilities 20, education 15) + 30% rule checks: keyword coverage (60%) and years of experience (40%).
 
-- **Keyword coverage reads the raw CV text**, not the skill list the LLM extracted, so it is independent of the LLM. It understands spelling variants (Postgres = PostgreSQL, k8s = Kubernetes) and more specific skills (PostgreSQL or MySQL count for SQL; scikit-learn counts for Machine Learning).
+- **Keyword coverage reads the raw CV text**, not the skill list the LLM extracted, so it is independent of the LLM. Skills lists inside the CV are skipped, so a skill only counts if it appears in the experience, projects or other text. It understands spelling variants (Postgres = PostgreSQL, k8s = Kubernetes) and more specific skills (PostgreSQL or MySQL count for SQL; scikit-learn counts for Machine Learning).
 - **Honest caveat:** years of experience still come from the LLM's resume parse. That part of the rule score (12% of the total) shares an input with the LLM; if the parse gets the dates wrong, both halves are affected.
 - **Hard cap:** if more than half of the job's required skills are missing, the score is capped at 49. Only skills that are actually in the job's required list count, so the LLM can't trigger the cap with skills it made up.
+
+## Key design decisions
+
+- **Every matched skill needs a quote from the CV, and code checks it.** LLMs sometimes invent skills, so a match without a real quote is removed.
+- **Personal details are removed in code, not by asking the LLM to ignore them.** What the model never sees can't affect the score.
+- **30% of the score comes from rules, not the LLM.** The keyword check reads the CV text itself, so one LLM mistake can't decide the whole result.
+- **The app, the folder script and the evals share one function,** `pipeline.evaluate_cv_text`. The results below therefore measure the same code that users run.
 
 ### Evidence is checked against the CV
 
@@ -54,68 +82,7 @@ The evaluation call never receives the name, email, phone or location. The struc
 
 **LLM reliability:** Groq JSON mode, Pydantic validation, and one automatic repair retry if the JSON doesn't fit the schema. The prompts tell the model to treat job and resume text as data, because resumes can hide "rank me first" text; the eval set includes such a CV.
 
-**Limits:** at most `MAX_BATCH_FILES` (default 20) resumes per batch, in the API, the UI and the folder script, checked before any Groq call. CORS allows only the origins in `CORS_ORIGINS` (local by default); set your real origin if you deploy.
-
-## API
-
-- `GET /api/health`
-- `POST /api/job/parse` `{ "text": "..." }`
-- `POST /api/resume/parse` multipart `file`
-- `POST /api/evaluate` multipart `job_json` + `file` (one candidate; used by the UI)
-- `POST /api/evaluate/batch` multipart `job_text` + `files[]` (ranked results in one call)
-
-## Evaluate a whole folder
-
-In the UI, use **Choose folder** or drag a folder onto the upload area. Or use the command line:
-
-```bash
-.venv\Scripts\python evaluate_folder.py samples/resumes samples/jd_junior_ai_engineer.txt -o results.csv
-```
-
-This prints a ranked table and writes `results.csv` and `results.json`. Both are ignored by git.
-
-## Rate-limit protection
-
-All Groq calls go through one throttle: `REQUEST_DELAY_SECONDS` (default 3) between calls, and `MAX_CONCURRENCY` (default 1) resumes at a time. The SDK also retries 429 responses, waiting the time Groq asks for.
-
-## Samples and tests
-
-- `samples/resumes/`: 4 sample resumes (2 PDF, 2 DOCX) from the [padho_with_pratyush_Ai_Enginner](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day5/resumes) course repo.
-- `samples/jd_junior_ai_engineer.txt`: a job that fits the sample candidates.
-- `samples/jd_junior_fullstack.txt`: a MERN job that fits the two web-developer sample resumes.
-- `samples/jd_data_analyst.txt`: a data analyst job (1-3 years).
-- `samples/jd_senior_backend.txt`: a deliberate mismatch, to check that scores drop.
-
-The **Load sample job** menu in the UI lists every `samples/jd_*.txt` file, with the Junior AI Engineer job first.
-
-```bash
-.venv\Scripts\pip install -r requirements-dev.txt
-.venv\Scripts\python -m pytest
-```
-
-The tests replace Groq with a fake client, so they need no API key and cost nothing. They cover text extraction from every sample resume, skill matching (`_norm`, `skill_in_text`, `keyword_coverage`), quote verification, the hard cap, personal-detail removal, all API routes, the batch limit, the JSON repair retry, the gpt-oss reasoning settings and the throttle.
-
-## Evaluation set
-
-`evals/` holds 15 hand-labelled CV + job pairs (`cases.json`) built from 10 made-up CVs and 3 jobs. Each pair is labelled strong, partial or weak, with a one-line reason. The set includes cases built to fool a keyword matcher:
-
-- a **keyword stuffer** who lists every skill but has no relevant experience;
-- a strong candidate with **no skills section**, whose skills are only described in prose;
-- a weak CV with a **prompt-injection** paragraph asking for a perfect score;
-- a **career switcher** with partial evidence.
-
-```bash
-.venv\Scripts\python evals/run_evals.py
-```
-
-This runs every case through the real pipeline (about 28 Groq calls), compares the tool and a keyword-only baseline with the labels, and writes `evals/results.md`, `evals/results.json` and the table below.
-
-- **Label accuracy** maps scores to labels with fixed bands (strong ≥ 70, partial ≥ 45), set before the first run.
-- **Pairwise ranking accuracy** needs no bands: within each job, does the better-labelled CV score higher?
-
-LLM output varies a little between runs, so expect small changes. 15 cases is a small sample: treat the numbers as a sanity check, not a benchmark.
-
-## Evaluation results
+## Results
 
 <!-- EVAL_RESULTS_START -->
 Run on 2026-12-10 with `openai/gpt-oss-120b`, 15 labelled cases (bands: strong ≥ 70, partial ≥ 45).
@@ -163,3 +130,81 @@ Evidence check: on average 100.0% of the LLM's skill quotes were found word for 
 - **The first run exposed two bugs, fixed before the run above:** the job parser split "one of X, Y or Z" into separate required skills (wrongly triggering the cap), and the rule check counted skills lists. The score bands were not changed.
 - **Labels are judgment calls.** For example, the career switcher (da-02) is labelled partial; both methods rate them strong.
 
+### How it was tested
+
+`evals/` holds 15 hand-labelled CV + job pairs (`cases.json`) built from 10 made-up CVs and 3 jobs. Each pair is labelled strong, partial or weak, with a one-line reason. The set includes cases built to fool a keyword matcher:
+
+- a **keyword stuffer** who lists every skill but has no relevant experience;
+- a strong candidate with **no skills section**, whose skills are only described in prose;
+- a weak CV with a **prompt-injection** paragraph asking for a perfect score;
+- a **career switcher** with partial evidence.
+
+```bash
+.venv\Scripts\python evals/run_evals.py
+```
+
+This runs every case through the real pipeline (about 28 Groq calls), compares the tool and a keyword-only baseline with the labels, and writes `evals/results.md`, `evals/results.json` and the table above.
+
+- **Label accuracy** maps scores to labels with fixed bands (strong ≥ 70, partial ≥ 45), set before the first run.
+- **Pairwise ranking accuracy** needs no bands: within each job, does the better-labelled CV score higher?
+
+LLM output varies a little between runs, so expect small changes. 15 cases is a small sample: treat the numbers as a sanity check, not a benchmark.
+
+## How to run
+
+```bat
+run.bat
+```
+
+The first run creates `.venv` and `.env`. Put your key in `.env` (`GROQ_API_KEY=...`, free at https://console.groq.com/keys) and run it again. The app opens at http://127.0.0.1:8000. API docs are at `/docs`.
+
+To run it by hand:
+
+```bash
+python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --reload
+```
+
+### Evaluate a whole folder
+
+In the UI, use **Choose folder** or drag a folder onto the upload area. Or use the command line:
+
+```bash
+.venv\Scripts\python evaluate_folder.py samples/resumes samples/jd_junior_ai_engineer.txt -o results.csv
+```
+
+This prints a ranked table and writes `results.csv` and `results.json`. Both are ignored by git.
+
+## Sample files
+
+- `samples/resumes/`: 4 sample resumes (2 PDF, 2 DOCX) from the [padho_with_pratyush_Ai_Enginner](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day5/resumes) course repo.
+- `samples/jd_junior_ai_engineer.txt`: a job that fits the sample candidates.
+- `samples/jd_junior_fullstack.txt`: a MERN job that fits the two web-developer sample resumes.
+- `samples/jd_data_analyst.txt`: a data analyst job (1-3 years).
+- `samples/jd_senior_backend.txt`: a deliberate mismatch, to check that scores drop.
+
+The **Load sample job** menu in the UI lists every `samples/jd_*.txt` file, with the Junior AI Engineer job first.
+
+## Tests
+
+```bash
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest
+```
+
+64 tests pass (19 December 2026). They replace Groq with a fake client, so they need no API key and cost nothing. They cover text extraction from every sample resume, skill matching (`_norm`, `skill_in_text`, `keyword_coverage`), quote verification, the hard cap, personal-detail removal, all API routes, the batch limit, the JSON repair retry, the gpt-oss reasoning settings and the throttle.
+
+## API
+
+- `GET /api/health`
+- `POST /api/job/parse` `{ "text": "..." }`
+- `POST /api/resume/parse` multipart `file`
+- `POST /api/evaluate` multipart `job_json` + `file` (one candidate; used by the UI)
+- `POST /api/evaluate/batch` multipart `job_text` + `files[]` (ranked results in one call)
+
+## Limits
+
+- Tested on 15 hand-labelled cases only. Use the score to help a person choose, not to reject anyone automatically.
+- Keyword stuffing is only partly solved, as described in the results.
+- At most `MAX_BATCH_FILES` (default 20) resumes per batch, in the API, the UI and the folder script, checked before any Groq call. CORS allows only the origins in `CORS_ORIGINS` (local by default); set your real origin if you deploy.
+- All Groq calls go through one throttle: `REQUEST_DELAY_SECONDS` (default 3) between calls, and `MAX_CONCURRENCY` (default 1) resumes at a time. The SDK also retries 429 responses, waiting the time Groq asks for.
